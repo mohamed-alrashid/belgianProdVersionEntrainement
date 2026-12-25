@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+<h1>Bienvenu</h1>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Descriptions</th>
+                <th>Poster</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for movie in movies %}
+                <tr>
+                    <td>
+                        <a href="{{ path('app_movie_show', {id : movie.id} ) }}">{{ movie.title }}</a>
+                    </td>
+                    <td>{{ movie.description }}</td>
+                    {% if movie.poster %}
+                    <td>
+                        <img width="200" src="{{ asset('images/movies/' ~ movie.poster) }}" alt="{{ movie.title }}">
+                    </td>
+                    {% else %}
+                    <td>
+                        <p>Pas de poster</p>
+                    </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
