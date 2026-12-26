@@ -33,6 +33,40 @@
             </tr>
         </tbody>
     </table>
+    <h3>Avis des spectateurs</h3>
+    {% if app.user %}
+    <div>
+        <h4>Laisser une note et un commentaire</h4>
+        {{ form_start(reviewForm) }}
+            {{ form_widget(reviewForm) }}
+            <button type="submit">Publier mon avis</button>
+        {{ form_end(reviewForm) }}
+    </div>
+    {% else %}
+        <div>
+            <p>Pour laisser une note et un commentaire sur ce film </p>
+            <a href="{{ path('app_login') }}">Connectez-vous</a>
+        </div>
+    {% endif %}
+
+    {% if movie.reviews is not empty %}
+        {% for review in movie.reviews %}
+            <div>
+                <h3>{{ review.user.username }}</h3>
+                <p>Note : {{ review.rating }} / 10</p>
+                <p>Publié le {{ review.createdAt|date('d/m/Y à H:i') }}</p>
+                <p>{{ review.content }}</p>
+                {% if app.user and ( app.user == review.user) %}
+                <form method="post" action="{{ path('app_review_delete', {'id': review.id}) }}" onsubmit="return confirm('Are you sure you want to delete this item?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete_review_' ~ review.id) }}">
+                    <button class="btn">Supprimer mon avis</button>
+                </form>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Aucun commentaire pour ce film. Soyez le premier.</p>
+    {% endif %}
 
     <a href="{{ path('app_movie_index') }}">back to list</a>
 

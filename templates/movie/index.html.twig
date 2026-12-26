@@ -3,7 +3,27 @@
 {% block title %}Movie index{% endblock %}
 
 {% block body %}
+
     <h1>Movie index</h1>
+    <form action="{{ path('app_movie_index')}}" method="get">
+        <input type="text" name="q" value="{{ search ?? '' }}" placeholder="Recherche un film ou catégorie...">
+        <button type="submit">Rechercher</button>
+
+        {% if search %}
+            <a href="{{ path('app_movie_index') }}">Réinitialiser</a>
+        {% endif %}
+    </form>
+
+    <div>
+        <a href="{{ path('app_movie_index') }}" {{ typeMovie is empty }}>
+            Tous
+        </a>
+        {% for categorie in categories %}
+            <a href="{{ path('app_movie_index', {'typeMovie': categorie.id}) }}">
+                {{ categorie.name }}
+            </a>
+        {% endfor %}
+    </div>
 
     <table border="1" class="table">
         <thead>
@@ -12,7 +32,10 @@
                 <th>Title</th>
                 <th>Description</th>
                 <th>Poster</th>
+                <th>Note moyenne</th>
+                <th>Categorie</th>
                 <th>actions</th>
+                
             </tr>
         </thead>
         <tbody>
@@ -23,8 +46,20 @@
                 <td>{{ movie.description }}</td>
                 <td><img width="200" src="{{ asset('images/movies/' ~ movie.poster) }}" alt="{{ movie.title }}"></td>
                 <td>
+                    {% if movie.getAverageRating is not null %}
+                        {{ movie.getAverageRating }} / 10
+                    {% else %}
+                        pas enocre noté
+                    {% endif %}
+                </td>
+                <td>
+                    {{ movie.categorie.name }}
+                </td>
+                <td>
                     <a href="{{ path('app_movie_show', {'id': movie.id}) }}">show</a>
-                    <a href="{{ path('app_movie_edit', {'id': movie.id}) }}">edit</a>
+                    {% if is_granted('ROLE_USER') %}
+                        <a href="{{ path('app_movie_edit', {'id': movie.id}) }}">edit</a>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}
@@ -34,6 +69,7 @@
         {% endfor %}
         </tbody>
     </table>
-
+    {% if is_granted('ROLE_USER') %}
     <a href="{{ path('app_movie_new') }}">Create new</a>
+     {% endif %}
 {% endblock %}

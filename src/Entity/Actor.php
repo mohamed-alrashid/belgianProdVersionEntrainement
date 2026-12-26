@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Table('actors')]
 #[ORM\Entity(repositoryClass: ActorRepository::class)]
@@ -18,15 +19,36 @@ class Actor
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: ('Le nom est obligatoire.'))]
+    #[Assert\Length(
+        min: 2, 
+        max: 255,
+        minMessage: 'Le nom doit contnaire min {{ limit }} caracteres.',
+        maxMessage: 'Le nom doit contnaire max {{ limit }} caracteres.'
+        )]
     private ?string $lastname = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: ('Le prenom est obligatoire.'))]
+    #[Assert\Length(
+        min: 2, 
+        max: 255,
+        minMessage: 'Le prenom doit contnaire min {{ limit }} caracteres.',
+        maxMessage: 'Le prenom doit contnaire max {{ limit }} caracteres.'
+        )]
     private ?string $firstname = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Assert\NotNull(message: 'La date de naissance est obligatoire.')]
+    #[Assert\LessThan('today', message: 'La date de naissance doit être dans le passé.')]
     private ?\DateTime $birthday = null;
 
     #[ORM\Column(length: 1)]
+    #[Assert\NotBlank(message: ('Le genre est obligatoire.'))]
+    #[Assert\Choice(
+        choices: ['M', 'F'],
+        message: 'Le genre doit être M ou F.'
+    )]
     private ?string $gender = null;
 
     /**

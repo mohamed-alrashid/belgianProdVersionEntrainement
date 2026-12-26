@@ -4,7 +4,32 @@
 
 {% block body %}
     <h1>Actor index</h1>
+    <form action="{{ path('app_actor_index') }}" method="get">
+        <label for="">Recherche par acteur</label>
+        <input type="text" name="q" value="{{ searchName ?? '' }}" placeholder="Recherche un acteur (nom ou prénom)...">
 
+        <button type="submit">
+            Rechercher
+        </button>
+    </form>
+    <form action="{{ path('app_actor_index') }}" method="get">
+        <label for="">Recherche par titre de film</label>
+        <input type="text" name="movie" value="{{ searchMovie ?? '' }}" placeholder="Recherche le titre d'un film...">
+
+        <button type="submit">
+            Rechercher
+        </button>
+    </form>
+    <div>
+        <a href="{{ path('app_actor_index')}}" {{ gender is empty }}>Tous</a>
+        <a href="{{ path('app_actor_index', {'gender': 'M'}) }}" >Hommes</a>
+        <a href="{{ path('app_actor_index', {'gender': 'F'}) }}" >Femmes</a>
+
+    </div>
+    {% if searchName or searchMovie %}
+        <a href="{{ path('app_actor_index') }}">Rénitialiser</a>
+    {% endif %}
+    
     <table border="1" class="table">
         <thead>
             <tr>
@@ -13,8 +38,9 @@
                 <th>Firstname</th>
                 <th>Birthday</th>
                 <th>Gender</th>
-                <th>actions</th>
                 <th>Images</th>
+                <th>Films</th>
+                <th>actions</th>
             </tr>
         </thead>
         <tbody>
@@ -24,11 +50,18 @@
                 <td>{{ actor.lastname }}</td>
                 <td>{{ actor.firstname }}</td>
                 <td>{{ actor.birthday ? actor.birthday|date('d-m-Y') : '' }}</td>
-                <td>{{ actor.gender }}</td>
+                <td>{{ actor.gender == 'M' ? 'Masculin' : 'Féminin' }}</td>
                 <td><img width="100" src="{{ asset('images/actors/' ~ actor.image) }}" alt="{{actor.lastname}}"></td>
                 <td>
+                    {% for movie in actor.movies %}
+                        <a href="{{ path('app_movie_show', {id:movie.id}) }}">{{ movie.title }}</a>
+                    {% endfor %}
+                </td>
+                <td>
                     <a href="{{ path('app_actor_show', {'id': actor.id}) }}">show</a>
+                    {% if is_granted('ROLE_USER') %}
                     <a href="{{ path('app_actor_edit', {'id': actor.id}) }}">edit</a>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}
@@ -38,6 +71,7 @@
         {% endfor %}
         </tbody>
     </table>
-
+    {% if is_granted('ROLE_USER') %}
     <a href="{{ path('app_actor_new') }}">Create new</a>
+    {% endif %}
 {% endblock %}

@@ -20,12 +20,15 @@ class MovieType extends AbstractType
             ->add('poster')
             ->add('categorie', EntityType::class, [
                 'class' => Categorie::class,
-                'choice_label' => 'id',
+                'choice_label' => 'name',
             ])
             ->add('actors', EntityType::class, [
                 'class' => Actor::class,
-                'choice_label' => 'id',
+                'choice_label' => function (Actor $actor): string {
+                    return $actor->getFirstname(). ' ' . $actor->getLastname();
+                },
                 'multiple' => true,
+
             ])
         ;
     }

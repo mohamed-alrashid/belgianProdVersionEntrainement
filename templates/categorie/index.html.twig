@@ -5,7 +5,7 @@
 {% block body %}
     <h1>Categorie index</h1>
 
-    <table class="table">
+    <table border="1" class="table">
         <thead>
             <tr>
                 <th>Id</th>
@@ -20,7 +20,9 @@
                 <td>{{ categorie.name }}</td>
                 <td>
                     <a href="{{ path('app_categorie_show', {'id': categorie.id}) }}">show</a>
+                    {% if is_granted('ROLE_USER') %}
                     <a href="{{ path('app_categorie_edit', {'id': categorie.id}) }}">edit</a>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}
@@ -30,6 +32,7 @@
         {% endfor %}
         </tbody>
     </table>
-
+    {% if is_granted('ROLE_USER') %}
     <a href="{{ path('app_categorie_new') }}">Create new</a>
+    {% endif %}
 {% endblock %}

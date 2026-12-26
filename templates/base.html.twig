@@ -25,6 +25,17 @@
                 </ul>
             </nav>
         </header>
-        {% block body %}{% endblock %}
+        <div>
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div>
+                        <p>{{ message }}</p>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+        {% block body %}
+        
+        {% endblock %}
     </body>
 </html>
